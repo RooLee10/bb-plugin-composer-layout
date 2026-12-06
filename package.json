@@ -1,0 +1,53 @@
+{
+  "name": "bb-plugin-composer-layout",
+  "version": "0.18.0",
+  "type": "module",
+  "keywords": [
+    "bb-plugin",
+    "composer",
+    "prompt-editor",
+    "accent-color",
+    "unread-threads",
+    "thread-sidebar",
+    "project-separators",
+    "model-picker",
+    "follow-up-suggestions"
+  ],
+  "engines": {
+    "bb": ">=0.51.0",
+    "bbPluginSdk": ">=0.6.216"
+  },
+  "bb": {
+    "name": "Composer Layout",
+    "description": "Customize the composer, accent colors, and thread sidebar, and turn on optional Codex follow-up suggestions.",
+    "branding": {
+      "icon": "SlidersHorizontal"
+    },
+    "server": "./server.ts",
+    "app": "./app.ts",
+    "host": "./suggestion-host.ts"
+  },
+  "bbMarketplace": {
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./screenshots/composer.png",
+      "./screenshots/accent.png",
+      "./screenshots/threads.png"
+    ]
+  },
+  "scripts": {
+    "test": "node --test accent-settings.test.mjs",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@get-bb/plugin-sdk": "0.6.216",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@radix-ui/react-dropdown-menu": "^2.2.1",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}
