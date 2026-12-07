@@ -15,6 +15,7 @@ import { LayoutPanel, NavigationVisibility, panelId } from "./layout-panel";
 import { FloatingCapsuleSubmission, mountFloatingCapsule } from "./floating-capsule";
 import { SuggestionEditor } from "./suggestion-editor";
 import { SuggestionSettings } from "./suggestion-settings";
+import { AIConnectionSettings } from "./ai-settings";
 import "./app.css";
 
 const rowSelector = "[data-sidebar-rename-row]";
@@ -216,4 +217,5 @@ export default definePluginApp((app) => {
     id: "follow-up-suggestion",
     component: SuggestionSettings,
   });
+  app.slots.settingsSection({ id: "ai-connection", component: AIConnectionSettings });
 });

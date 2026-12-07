@@ -1,7 +1,7 @@
 import { experimental_useRpcMutation, experimental_useRpcQuery } from "@get-bb/plugin-sdk/app";
 import { useId, useState } from "react";
 import { type z } from "zod";
-import { seconds, suggestionRpc, type settingChange, type suggestionIssue, type suggestionSettings, type suggestionTestResult } from "./suggestion-rpc";
+import { seconds, suggestionRpc, type settingChange, type suggestionSettings, type suggestionTestResult } from "./suggestion-rpc";
 import { getCopy, testSuggestionText, type Copy, type Language } from "./locale";
 import { useLanguage } from "./use-copy";
 
@@ -35,7 +35,7 @@ export function SuggestionSettings() {
             if (!save.isPending) void change({ enabled: event.currentTarget.checked });
           }} />
       </label>
-      {settings?.enabled && <SuggestionControls settings={settings} saving={save.isPending} change={change} copy={copy} language={language} />}
+      {settings?.enabled && <SuggestionControls key={`${settings.connection.revision}:${language}`} settings={settings} saving={save.isPending} change={change} copy={copy} language={language} />}
       {message && <p className="composer-layout-suggestion-error" role="alert">{message}</p>}
     </section>
   );
@@ -48,25 +48,22 @@ function SuggestionControls({ settings, saving, change, copy, language }: {
   copy: Copy;
   language: Language;
 }) {
-  const { data: catalog, error: catalogError } = experimental_useRpcQuery({ contract: suggestionRpc, method: "suggestionModels", input: null });
   const test = experimental_useRpcMutation({ contract: suggestionRpc, method: "testSuggestion" });
+  const select = experimental_useRpcMutation({ contract: suggestionRpc, method: "setConnectionSettings" });
   const [result, setResult] = useState<z.infer<typeof suggestionTestResult>>();
-  const [error, setError] = useState<z.infer<typeof suggestionIssue> | "invalidDelay">();
+  const [error, setError] = useState<string>();
   const [delay, setDelay] = useState<string>();
-  const { model } = settings;
-  const models = catalog?.models ?? [];
-  const unavailable = model !== "auto" && !models.some(({ id }) => id === model);
-  const automatic = catalog?.automatic ? `${copy.automatic} · ${catalog.automatic.label}` : copy.automatic;
-  const testResult = testSuggestionText(result, language, model === "auto" ? catalog?.automatic?.id : model);
+  const { connection } = settings;
+  const testResult = testSuggestionText(result, language, connection.revision);
   const preview = test.isPending ? copy.testing : testResult ?? copy.example;
-  const formError = error ? copy[error] : catalogError ? copy.catalogUnavailable : null;
+  const formError = error;
 
   function saveDelay() {
     if (delay === undefined) return;
     setDelay(undefined);
     const parsed = seconds.safeParse(delay.trim() === "" ? NaN : Number(delay));
     if (!parsed.success) {
-      setError("invalidDelay");
+      setError(copy.invalidDelay);
     } else {
       setError(undefined);
       if (parsed.data !== settings.delay) void change({ delay: parsed.data });
@@ -78,10 +75,12 @@ function SuggestionControls({ settings, saving, change, copy, language }: {
     setResult(undefined);
     try {
       const output = await test.mutate();
-      if ("error" in output) setError(output.issue);
+      if ("error" in output) {
+        if (output.language === language && output.revision === connection.revision) setError(output.error);
+      }
       else setResult(output);
     } catch {
-      setError("generateFailed");
+      setError(copy.generateFailed);
     }
   }
 
@@ -96,18 +95,18 @@ function SuggestionControls({ settings, saving, change, copy, language }: {
         </div>
       </div>
       <div className="composer-layout-suggestion-controls">
-        <label>
-          {copy.model}
-          <select value={model} disabled={saving || test.isPending} onChange={(event) => {
-            setError(undefined);
-            setResult(undefined);
-            void change({ model: event.currentTarget.value });
-          }}>
-            <option value="auto">{automatic}</option>
-            {models.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-            {unavailable && <option value={model}>{model} · {copy.unavailable}</option>}
+        {connection.enabled && (connection.endpoints.length > 1 || !connection.endpoints.includes(connection.endpoint ?? "")) ? <label>
+          {copy.chooseEndpoint}
+          <select value={connection.endpoints.includes(connection.endpoint ?? "") ? connection.endpoint! : ""}
+            disabled={saving || test.isPending || select.isPending}
+            onChange={(event) => {
+              setError(undefined);
+              void select.mutate({ suggestionEndpoint: event.currentTarget.value || null }).catch(() => setError(copy.saveSetting));
+            }}>
+            <option value="">{copy.chooseEndpoint}</option>
+            {connection.endpoints.map((id) => <option key={id} value={id}>{id}</option>)}
           </select>
-        </label>
+        </label> : connection.enabled && connection.endpoint ? <p>{connection.endpoint}</p> : null}
         <div className="composer-layout-suggestion-actions">
           <label>
             {copy.delay}

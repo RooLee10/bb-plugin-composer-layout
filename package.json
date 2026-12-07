@@ -19,13 +19,14 @@
   },
   "bb": {
     "name": "Composer Layout",
-    "description": "Customize the composer, accent colors, and thread sidebar, and turn on optional Codex follow-up suggestions.",
+    "description": "Customize the composer, accent colors and thread sidebar. Use a saved subscription for suggestions, or an OpenAI-compatible endpoint for suggestions, titles and commit messages.",
     "branding": {
       "icon": "SlidersHorizontal"
     },
     "server": "./server.ts",
     "app": "./app.ts",
-    "host": "./suggestion-host.ts"
+    "host": "./suggestion-host.ts",
+    "skills": ["skills"]
   },
   "bbMarketplace": {
     "category": "themes-and-appearance",
@@ -36,7 +37,7 @@
     ]
   },
   "scripts": {
-    "test": "node --test accent-settings.test.mjs",
+    "test": "node --test *.test.mjs",
     "typecheck": "tsc"
   },
   "dependencies": {

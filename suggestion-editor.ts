@@ -17,7 +17,7 @@ export function SuggestionEditor() {
   const { data } = experimental_useRpcQuery({ contract: suggestionRpc, method: "suggestionSettings", input: null });
   const { mutate } = experimental_useRpcMutation({ contract: suggestionRpc, method: "suggestFollowUp" });
   const enabled = data?.enabled;
-  const model = data?.model;
+  const revision = data?.connection.revision;
   const delay = data?.delay;
   const current = useRef({ composer, mutate, insertLabel });
   const insertButton = useRef<HTMLButtonElement | null>(null);
@@ -29,9 +29,9 @@ export function SuggestionEditor() {
   }, [insertLabel]);
 
   useLayoutEffect(() => {
-    if (!threadId || !enabled || !model || delay === undefined) return;
+    if (!threadId || !enabled || !revision || delay === undefined) return;
     const targetThread = threadId;
-    const selectedModel = model;
+    const selectedRevision = revision;
     const listeners = new AbortController();
     let active: { sequence: number; form: HTMLElement } | undefined;
     let lastSequence = 0;
@@ -71,8 +71,8 @@ export function SuggestionEditor() {
     async function fetchSuggestion(request: NonNullable<typeof active>) {
       if (active !== request || !empty(request.form)) return;
       try {
-        const result = await current.current.mutate({ threadId: targetThread, sequence: request.sequence, model: selectedModel });
-        if (!result || active !== request || !empty(request.form) || current.current.composer.isRunning) return;
+        const result = await current.current.mutate({ threadId: targetThread, sequence: request.sequence, revision: selectedRevision });
+        if (!result || result.revision !== selectedRevision || active !== request || !empty(request.form) || current.current.composer.isRunning) return;
         const content = request.form.querySelector(editorSelector)?.parentElement;
         if (!content) return;
         const text = document.createElement("span");
@@ -149,6 +149,6 @@ export function SuggestionEditor() {
       observer.disconnect();
       listeners.abort();
     };
-  }, [sdk, threadId, enabled, model, delay]);
+  }, [sdk, threadId, enabled, revision, delay]);
   return null;
 }

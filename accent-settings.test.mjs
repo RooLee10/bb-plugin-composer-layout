@@ -44,10 +44,10 @@ test("the test card uses localized sample copy and hides a result from another l
   assert.match(english.sampleAnswer, /Kremlin/);
   assert.match(russian.samplePrompt, /Казани/);
   assert.match(russian.sampleAnswer, /Кремля/);
-  const result = { language: "ru", model: "gpt-6-luna", text: "Куда сходить вечером?" };
-  assert.equal(testSuggestionText(result, "ru", result.model), result.text);
-  assert.equal(testSuggestionText(result, "en", result.model), undefined);
-  assert.equal(testSuggestionText(result, "ru", "gpt-5.6-luna"), undefined);
+  const result = { language: "ru", revision: "connection-1", text: "Куда сходить вечером?" };
+  assert.equal(testSuggestionText(result, "ru", result.revision), result.text);
+  assert.equal(testSuggestionText(result, "en", result.revision), undefined);
+  assert.equal(testSuggestionText(result, "ru", "connection-2"), undefined);
 });
 
 test("preset IDs and fills stay independent of saved custom color", () => {
