@@ -24,7 +24,8 @@ export default async function composerLayout(bb: BbPluginApi): Promise<void> {
   if (legacyFill !== null) {
     await preferences.experimental_set({ [accentColorKey]: "custom", [customAccentColorKey]: legacyFill });
   }
-  registerSuggestions(bb, async () => (await preferences.get())[languageKey]);
+  const changeLanguage = await registerSuggestions(bb, async () => (await preferences.get())[languageKey]);
+  preferences.onChange((next) => changeLanguage(next[languageKey]));
 
   bb.rpc.register(modelRpc, {
     async models({ keys }) {

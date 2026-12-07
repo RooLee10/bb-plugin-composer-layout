@@ -11,6 +11,7 @@ import {
   settings,
 } from "./settings";
 import { SuggestionSettings } from "./suggestion-settings";
+import { AIConnectionSettings } from "./ai-settings";
 
 export const panelId = "controls";
 const pluginId = "composer-layout";
@@ -98,6 +99,7 @@ export function LayoutPanel() {
         </select>
       </label>
       {tab === 0 && <AccentPicker pluginId={pluginId} values={values} pending={pending} change={change} copy={copy} />}
+      {tab === 0 && <AIConnectionSettings />}
     </>,
     <>
       {feature("project-separators")}
