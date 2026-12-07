@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-composer-layout",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "type": "module",
   "keywords": [
     "bb-plugin",
@@ -26,7 +26,9 @@
     "server": "./server.ts",
     "app": "./app.ts",
     "host": "./suggestion-host.ts",
-    "skills": ["skills"]
+    "skills": [
+      "skills"
+    ]
   },
   "bbMarketplace": {
     "category": "themes-and-appearance",
