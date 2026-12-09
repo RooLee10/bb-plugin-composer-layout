@@ -94,6 +94,7 @@
   --composer-layout-capsule-control-size: 2rem;
   --composer-layout-capsule-shape-compact: 0;
   --composer-layout-icon-size: 26px;
+  container-name: composer-layout-capsule;
   width: calc(100% - 2 * var(--composer-layout-capsule-inset));
   margin: 0.25rem var(--composer-layout-capsule-inset);
   height: auto !important;
@@ -151,8 +152,6 @@
     }
   }
 
-  &[data-promptbox-compact] { --composer-layout-capsule-inset: 0.5rem; }
-
   & > [data-composer-layout-keyboard-grip] { display: none; }
 
   @media (any-pointer: coarse) {
@@ -189,7 +188,6 @@
 
   @media (pointer: fine) and (hover: hover) {
     --composer-layout-icon-size: 25px;
-    container-name: composer-layout-capsule;
 
     @container composer-layout-capsule style(--composer-layout-capsule-shape-compact: 0) {
       &:not([data-promptbox-compact]) [data-promptbox-action-row] button:is(
@@ -225,6 +223,17 @@
     button[aria-description^="Right-click or press Shift+F10 for voice preferences"],
     button[data-promptbox-submit-action]) {
     transition-property: color, background-color, border-color, outline-color, fill, stroke;
+  }
+
+  & :is(button[aria-label="Prompt actions"], [data-composer-layout-capsule-plus],
+    button[aria-description^="Right-click or press Shift+F10 for voice preferences"],
+    button[aria-label="Stop run"]) {
+    flex: none;
+    width: var(--composer-layout-capsule-control-size);
+    height: var(--composer-layout-capsule-control-size);
+    margin: 0;
+    padding: 0;
+    border-radius: 999px;
   }
 
   & :is([data-promptbox-action-row] button, button[data-composer-layout-capsule-plus]):is(
@@ -380,6 +389,15 @@
     }
   }
 
+  & button[aria-label="Send options"]:disabled { display: none; }
+
+  & button[aria-label="Send options"] > [data-icon="ChevronDown"] {
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='19' cy='12' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+
+    & > * { visibility: hidden; }
+  }
+
   &:not([data-promptbox-compact]) {
     & [data-promptbox-main] {
       display: flex;
@@ -413,7 +431,7 @@
     & [data-promptbox-action-row] {
       flex-wrap: nowrap;
       gap: 0.25rem;
-      padding: 0.125rem 0.5rem 0.375rem;
+      padding: 0.125rem min(0.5rem, 3%) 0.5rem;
       border-block-start: 0;
     }
 
@@ -458,6 +476,25 @@
     }
   }
 
+  /* Beautiful Chat's active-run minimize must not replace the capsule column. */
+  &:not([data-promptbox-compact], [data-promptbox-voice-active]):has(button[aria-label="Stop run"]) {
+    & [data-promptbox-main] { height: auto; }
+    & [data-promptbox-action-row] { position: relative; inset: auto; }
+    & [data-promptbox-editor-scroll] {
+      height: auto !important;
+      max-height: min(calc(var(--bb-shell-height) * 0.5 - 3rem), var(--composer-editor-available-height, 100dvh)) !important;
+      padding-inline-end: 0.875rem;
+    }
+    & [data-promptbox-editor-content] { display: block; }
+    & .ProseMirror[contenteditable] { max-height: none; white-space: pre-wrap !important; }
+    @container composer-layout-capsule style(--composer-layout-capsule-shape-compact: 0) {
+      & [data-promptbox-main] > [data-promptbox-expanded-only]:not(:empty),
+      & [data-promptbox-input-region] > [data-promptbox-expanded-only]:not(:empty) { display: block !important; }
+      & [data-promptbox-standard-actions][data-promptbox-expanded-only] { display: contents !important; }
+      & button[data-promptbox-expanded-only] { display: inline-flex !important; }
+    }
+  }
+
   &[data-promptbox-voice-active]:not([data-promptbox-compact]) {
     & [data-promptbox-action-row] {
       padding: 0;
@@ -484,7 +521,6 @@
     [data-promptbox-editor-scroll][aria-busy="true"],
     [data-promptbox-main] > [data-promptbox-expanded-only]:not(:empty)
   )) {
-    --composer-layout-capsule-inset: 0.5rem;
     --composer-layout-capsule-shape-compact: 1;
     border-radius: 999px;
 
@@ -518,7 +554,6 @@
   )) {
     --composer-layout-capsule-shape-compact: 1;
     --composer-layout-capsule-idle: 1;
-    --composer-layout-capsule-inset: 0.5rem;
     --composer-layout-capsule-label: var(--composer-layout-send-message);
     --composer-layout-capsule-label-align: center;
     --composer-layout-capsule-end-width: var(--composer-layout-capsule-control-size);
@@ -534,7 +569,7 @@
       display: grid;
       grid-template-columns: var(--composer-layout-capsule-control-size) minmax(0, 1fr) var(--composer-layout-capsule-end-width);
       align-items: center;
-      min-height: 3rem;
+      min-height: calc(var(--composer-layout-capsule-control-size) + 1rem);
       padding-inline: min(0.5rem, 3%);
       overflow: visible;
       reading-flow: grid-rows;
@@ -547,17 +582,6 @@
 
     & [data-promptbox-action-row]::after {
       content: none;
-    }
-
-    & :is(button[aria-label="Prompt actions"], [data-composer-layout-capsule-plus],
-      button[aria-description^="Right-click or press Shift+F10 for voice preferences"],
-      button[aria-label="Stop run"]) {
-      flex: none;
-      width: var(--composer-layout-capsule-control-size);
-      height: var(--composer-layout-capsule-control-size);
-      margin: 0;
-      padding: 0;
-      border-radius: 999px;
     }
 
     & button[aria-description^="Right-click or press Shift+F10 for voice preferences"] {

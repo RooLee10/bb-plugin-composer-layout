@@ -81,8 +81,8 @@ function sync(form: HTMLFormElement, state: State) {
   if (!previous.height || !target.height) return;
 
   const timing: KeyframeAnimationOptions = {
-    duration: compact ? 230 : 310,
-    easing: "cubic-bezier(0.22, 0.89, 0.32, 1.12)",
+    duration: 200,
+    easing: "cubic-bezier(0.22, 0.89, 0.32, 1)",
     fill: "backwards",
   };
   const surface = document.createElement("span");
