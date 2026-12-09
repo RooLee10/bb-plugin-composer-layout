@@ -476,17 +476,24 @@
     }
   }
 
-  /* Beautiful Chat's active-run minimize must not replace the capsule column. */
-  &:not([data-promptbox-compact], [data-promptbox-voice-active]):has(button[aria-label="Stop run"]) {
+  /* Keep expanded editor geometry stable when Beautiful Chat switches Stop to Send. */
+  &:not([data-promptbox-compact], [data-promptbox-voice-active]) {
     & [data-promptbox-main] { height: auto; }
     & [data-promptbox-action-row] { position: relative; inset: auto; }
     & [data-promptbox-editor-scroll] {
       height: auto !important;
       max-height: min(calc(var(--bb-shell-height) * 0.5 - 3rem), var(--composer-editor-available-height, 100dvh)) !important;
-      padding-inline-end: 0.875rem;
+      padding: 0.75rem 0.875rem 0.25rem;
+      overflow-y: auto;
     }
-    & [data-promptbox-editor-content] { display: block; }
-    & .ProseMirror[contenteditable] { max-height: none; white-space: pre-wrap !important; }
+    & [data-promptbox-editor-content] { display: block; height: auto; min-height: 0; }
+    & [data-promptbox-editor-content] .ProseMirror[contenteditable] {
+      min-height: 0 !important;
+      max-height: none;
+      overflow: visible;
+      white-space: pre-wrap !important;
+      & p { display: block; }
+    }
     @container composer-layout-capsule style(--composer-layout-capsule-shape-compact: 0) {
       & [data-promptbox-main] > [data-promptbox-expanded-only]:not(:empty),
       & [data-promptbox-input-region] > [data-promptbox-expanded-only]:not(:empty) { display: block !important; }
